@@ -23,7 +23,7 @@ const PROJECTS = {
         { title: "Milma Plus Can",            client: "Milma",     format: "h",
           vimeo: "1251176101", hash: "5176ad1e95",
           thumb: "https://i.vimeocdn.com/video/2231976136-32f3ac9dd4da05f3cd6949a7d58394cfd13d20f42bc620a671a8edb8942dcd75-d_900" },
-        { title: "New AI Film",               client: "AI Film",   format: "h",
+        { title: "National Milk Day",         client: "Milma",     format: "h",
           youtube: "11y0F3iEa38" },
         { title: "Milma Ice Cream — 15s",    client: "Milma",     format: "h", src: "v1791181831/Milma_Icecream_AD_-_15_sec.mp4" },
         { title: "LOA Logo Launch Film",     client: "LOA",       format: "h", src: "v1791182058/LOA_Logo_Launch_Film.mp4" },
@@ -344,7 +344,7 @@ function buildCard(p, i, target) {
             card.addEventListener("mouseenter", () => {
                 card.classList.add("previewing");
                 if (video) { video.preload = "auto"; video.play().catch(() => {}); }
-                if (vPrev) {
+                if (vPrev && !p.youtube) {   /* YouTube shows its own big overlay, so no live preview */
                     vPrev.innerHTML = `<iframe src="${embedUrl(p, "preview")}"
                         allow="autoplay; fullscreen" frameborder="0" tabindex="-1"></iframe>`;
                 }
