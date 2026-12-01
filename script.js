@@ -918,3 +918,13 @@ document.querySelectorAll(".tile").forEach((t) => {
     }, { passive: true });
     name.addEventListener("touchend", () => name.classList.remove("lit"));
 })();
+
+
+/* ---------- SIDE QUEST — fill the stat bars when it scrolls into view ---------- */
+(function () {
+    const card = document.querySelector(".sq-card");
+    if (!card) return;
+    new IntersectionObserver((e, o) => {
+        if (e[0].isIntersecting) { card.classList.add("in"); o.disconnect(); }
+    }, { threshold: 0.35 }).observe(card);
+})();
