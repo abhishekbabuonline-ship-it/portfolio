@@ -54,6 +54,8 @@ const PROJECTS = {
     "motion": [
         { title: "New Motion Piece",          client: "Motion",    format: "h",
           youtube: "AoJQjnvT1EU" },
+        { title: "New Motion Piece 2",        client: "Motion",    format: "h",
+          youtube: "F4qYnbgzgEA" },
         { title: "Statue of Liberty",        client: "KT",        format: "v", src: "v1791196411/KT-Statue_of_Liberty_1.mp4" },
         { title: "Colosseum",                client: "KT",        format: "v", src: "v1791196411/KT-Colosseum_1.mp4" },
         { title: "Eiffel Tower",             client: "KT",        format: "v", src: "v1791196412/KT-Eiffel_Tower_1.mp4" }
