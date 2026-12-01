@@ -2815,3 +2815,7 @@ img, video { display: block; max-width: 100%; }
     .sq-pad svg { width: 36px; }
     .sq-stats div { grid-template-columns: 96px 1fr; }
 }
+
+/* side quest — calmer, minimal version */
+.sq-scan::after { display: none; }
+.sq-right { gap: 30px; }
