@@ -25,6 +25,8 @@ const PROJECTS = {
           thumb: "https://i.vimeocdn.com/video/2231976136-32f3ac9dd4da05f3cd6949a7d58394cfd13d20f42bc620a671a8edb8942dcd75-d_900" },
         { title: "National Milk Day",         client: "Milma",     format: "h",
           youtube: "11y0F3iEa38" },
+        { title: "New AI Film",               client: "AI Film",   format: "h",
+          youtube: "qmlP2GZ9B1o" },
         { title: "Milma Ice Cream — 15s",    client: "Milma",     format: "h", src: "v1791181831/Milma_Icecream_AD_-_15_sec.mp4" },
         { title: "LOA Logo Launch Film",     client: "LOA",       format: "h", src: "v1791182058/LOA_Logo_Launch_Film.mp4" },
         { title: "Litchi — Father's Day",    client: "Pran",      format: "v", src: "v1791182138/Litchi_Father_s_Day.mp4" },
