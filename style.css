@@ -2685,3 +2685,9 @@ img, video { display: block; max-width: 100%; }
 /* smaller PLAY cursor over videos */
 .cursor.is-play { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
 .cursor.is-play .cursor-label { font-size: 8px; letter-spacing: 0.12em; }
+
+/* AI tools: centred rows so an uneven last row still looks balanced */
+.tool-grid-ai { display: flex; flex-wrap: wrap; justify-content: center; }
+.tool-grid-ai .tool { flex: 0 0 calc((100% - 5 * 14px) / 6); }
+@media (max-width: 1000px) { .tool-grid-ai .tool { flex-basis: calc((100% - 3 * 14px) / 4); } }
+@media (max-width: 700px)  { .tool-grid-ai .tool { flex-basis: calc((100% - 2 * 10px) / 3); } }
