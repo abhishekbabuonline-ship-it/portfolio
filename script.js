@@ -23,6 +23,8 @@ const PROJECTS = {
         { title: "Milma Plus Can",            client: "Milma",     format: "h",
           vimeo: "1251176101", hash: "5176ad1e95",
           thumb: "https://i.vimeocdn.com/video/2231976136-32f3ac9dd4da05f3cd6949a7d58394cfd13d20f42bc620a671a8edb8942dcd75-d_900" },
+        { title: "New AI Film",               client: "AI Film",   format: "h",
+          youtube: "11y0F3iEa38" },
         { title: "Milma Ice Cream — 15s",    client: "Milma",     format: "h", src: "v1791181831/Milma_Icecream_AD_-_15_sec.mp4" },
         { title: "LOA Logo Launch Film",     client: "LOA",       format: "h", src: "v1791182058/LOA_Logo_Launch_Film.mp4" },
         { title: "Litchi — Father's Day",    client: "Pran",      format: "v", src: "v1791182138/Litchi_Father_s_Day.mp4" },
@@ -63,9 +65,25 @@ const SHOWREEL = {
 /* VIMEO projects: add  vimeo: "VIDEO_ID", hash: "h=VALUE from the embed link" (only for unlisted videos),
    thumb: "thumbnail url" (optional)  instead of src. */
 
-/* Cloudinary thumbnail: frame at 1s, as jpg */
+/* YOUTUBE projects: add  youtube: "VIDEO_ID"  (the part after youtu.be/) instead of src. */
+
+/* thumbnail: own thumb, YouTube's, or a Cloudinary frame at 1s */
 const posterFor = (p) => p.thumb ||
+    (p.youtube ? `https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg` : "") ||
     (p.src ? CLOUD + "so_1,q_auto,w_900/" + p.src.replace(/\.mp4$/i, ".jpg") : "");
+
+const youtubeUrl = (p, extra) =>
+    `https://www.youtube-nocookie.com/embed/${p.youtube}?rel=0&modestbranding=1&playsinline=1&${extra}`;
+
+/* embed address for an online-hosted film: "preview" = silent loop, "full" = with sound */
+const embedUrl = (p, mode) => p.youtube
+    ? youtubeUrl(p, mode === "preview"
+        ? `autoplay=1&mute=1&controls=0&loop=1&playlist=${p.youtube}`
+        : "autoplay=1")
+    : vimeoUrl(p, mode === "preview"
+        ? "background=1&muted=1&autoplay=1&loop=1"
+        : "autoplay=1&title=0&byline=0&portrait=0&color=ffde00");
+const isEmbedded = (p) => !!(p.vimeo || p.youtube);
 
 const vimeoUrl = (p, extra) =>
     `https://player.vimeo.com/video/${p.vimeo}?${p.hash ? "h=" + p.hash + "&" : ""}${extra}`;
@@ -300,7 +318,7 @@ function buildCard(p, i, target) {
         card.className = `project-card ${p.format === "v" ? "video-vertical" : "video-horizontal"}`;
         card.style.setProperty("--d", `${i * 60}ms`);
         card.tabIndex = 0;
-        const media = p.vimeo
+        const media = isEmbedded(p)
             ? `<img class="project-video" src="${posterFor(p)}" alt="${p.title}" loading="lazy">
                <div class="vimeo-preview"></div>`
             : `<video class="project-video" muted loop playsinline preload="none" poster="${posterFor(p)}">
@@ -327,7 +345,7 @@ function buildCard(p, i, target) {
                 card.classList.add("previewing");
                 if (video) { video.preload = "auto"; video.play().catch(() => {}); }
                 if (vPrev) {
-                    vPrev.innerHTML = `<iframe src="${vimeoUrl(p, "background=1&muted=1&autoplay=1&loop=1")}"
+                    vPrev.innerHTML = `<iframe src="${embedUrl(p, "preview")}"
                         allow="autoplay; fullscreen" frameborder="0" tabindex="-1"></iframe>`;
                 }
             });
@@ -380,8 +398,8 @@ function showInLightbox(p) {
     void lbStage.offsetWidth;
     lbStage.classList.add("swap-in");
 
-    lbStage.innerHTML = p.vimeo
-        ? `<iframe class="lb-frame ${cls}" src="${vimeoUrl(p, "autoplay=1&title=0&byline=0&portrait=0&color=ffde00")}"
+    lbStage.innerHTML = isEmbedded(p)
+        ? `<iframe class="lb-frame ${cls}" src="${embedUrl(p, "full")}"
                    allow="autoplay; fullscreen; picture-in-picture" allowfullscreen frameborder="0"></iframe>`
         : `<video class="${cls}" controls autoplay playsinline controlsList="nodownload" poster="${posterFor(p)}">
                <source src="${CLOUD + p.src}" type="video/mp4">
