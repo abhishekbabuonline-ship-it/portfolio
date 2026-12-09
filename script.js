@@ -101,6 +101,8 @@ const embedUrl = (p, mode) => p.youtube
     : vimeoUrl(p, mode === "preview"
         ? "background=1&muted=1&autoplay=1&loop=1"
         : "autoplay=1&title=0&byline=0&portrait=0&color=ffde00");
+/* Motion Graphics work is not AI-generated, so it gets no AI label */
+const isAI = (p) => !(PROJECTS.motion || []).includes(p);
 const isEmbedded = (p) => !!(p.vimeo || p.youtube);
 
 const vimeoUrl = (p, extra) =>
@@ -348,7 +350,7 @@ function buildCard(p, i, target) {
                 ${media}
                 <div class="play-badge"><span>▶</span></div>
                 <div class="card-index">${String(i + 1).padStart(2, "0")}</div>
-                <div class="ai-badge" title="You're watching AI-generated content">✦ AI-GENERATED</div>
+                ${isAI(p) ? `<div class="ai-badge" title="You're watching AI-generated content">✦ AI-GENERATED</div>` : ""}
             </div>
             <div class="project-info">
                 <h4>${p.title}</h4>
@@ -422,7 +424,7 @@ function showInLightbox(p) {
         : `<video class="${cls}" controls autoplay playsinline controlsList="nodownload" poster="${posterFor(p)}">
                <source src="${CLOUD + p.src}" type="video/mp4">
            </video>`;
-    lbStage.insertAdjacentHTML("beforeend",
+    if (isAI(p)) lbStage.insertAdjacentHTML("beforeend",
         `<div class="ai-badge ai-badge-lg">✦ You're watching AI-generated content</div>`);
 
     const pad = (n) => String(n).padStart(2, "0");
