@@ -787,12 +787,6 @@ if (skillPreview && !isTouch) {
 }
 
 
-/* ---------- TAB TITLE EASTER EGG ---------- */
-
-const baseTitle = document.title;
-document.addEventListener("visibilitychange", () => {
-    document.title = document.hidden ? "🎬 Cut! Come back to the set…" : baseTitle;
-});
 
 
 /* =========================================================
