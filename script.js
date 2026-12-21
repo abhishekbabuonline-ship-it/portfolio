@@ -61,6 +61,18 @@ const PROJECTS = {
         { title: "Milma Bottle",             client: "Milma",     format: "h", src: "v1791182157/Milma_Bottle_Final.mp4" }
     ],
     "motion": [
+        { title: "Coconut Stories — Logo Reveal", client: "Coconut Stories", format: "v",
+          vimeo: "1257010769", hash: "d2ca627908",
+          thumb: "https://i.vimeocdn.com/video/2240240838-dad6bc76ace6e03ad821da03fc5b994cb7fc59cd3f15429c74887d176486eb8a-d_600" },
+        { title: "Invest Kerala — Logo Reveal", client: "Invest Kerala", format: "h",
+          vimeo: "1257010946", hash: "242cd6f310",
+          thumb: "https://i.vimeocdn.com/video/2240241168-b7e9f96ce73ef9d5cdb3036d34a4594e9358f32159ec9ccac546b7d593529b4a-d_900" },
+        { title: "World Gym — Logo Reveal",     client: "World Gym",  format: "v",
+          vimeo: "1257010967", hash: "52697d3b8d",
+          thumb: "https://i.vimeocdn.com/video/2240241189-d3c1ca9466dc42af062a9944cee71e5db50542a9c0e7251558e3538b3bb41126-d_600" },
+        { title: "Infopark — Logo Launch Film", client: "Infopark",   format: "h",
+          vimeo: "1257011068", hash: "39c847b6c2",
+          thumb: "https://i.vimeocdn.com/video/2240241354-e59ceefa157d648303c91a5c482ef04595c9a614bd5e3eaa536f01fae607ab64-d_900" },
         { title: "Milma IFFK Out",            client: "Milma",     format: "s",
           vimeo: "1251176700", hash: "92f632fe94",
           thumb: "https://i.vimeocdn.com/video/2231976750-7d2f03713b913c3517716ab6a693f0708786d153993a27c5efefa5132ca78369-d_900" },
