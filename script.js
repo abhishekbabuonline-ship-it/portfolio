@@ -352,7 +352,6 @@ function buildCard(p, i, target) {
             <div class="project-media">
                 ${media}
                 <div class="play-badge"><span>▶</span></div>
-                <div class="card-index">${String(i + 1).padStart(2, "0")}</div>
                 ${isAI(p) ? `<div class="ai-badge" title="You're watching AI-generated content">✦ AI-GENERATED</div>` : ""}
             </div>
             <div class="project-info">
