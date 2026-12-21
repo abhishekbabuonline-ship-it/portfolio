@@ -58,6 +58,9 @@ const PROJECTS = {
         { title: "Milma Bottle",             client: "Milma",     format: "h", src: "v1791182157/Milma_Bottle_Final.mp4" }
     ],
     "motion": [
+        { title: "Milma IFFK Out",            client: "Milma",     format: "s",
+          vimeo: "1251176700", hash: "92f632fe94",
+          thumb: "https://i.vimeocdn.com/video/2231976750-7d2f03713b913c3517716ab6a693f0708786d153993a27c5efefa5132ca78369-d_900" },
         { title: "Cashew Vita",                client: "Milma",    format: "h",
           youtube: "AoJQjnvT1EU" },
         { title: "Charging your Ather Halo",    client: "Ather",    format: "h",
@@ -320,7 +323,8 @@ function renderFolder(key, name) {
 
     /* split into widescreen + reels rows so nothing leaves gaps */
     const groups = [
-        { key: "h", label: "16:9 — WIDESCREEN", items: list.filter((p) => p.format !== "v") },
+        { key: "h", label: "16:9 — WIDESCREEN", items: list.filter((p) => p.format === "h") },
+        { key: "s", label: "1:1 — SQUARE", items: list.filter((p) => p.format === "s") },
         { key: "v", label: "9:16 — REELS", items: list.filter((p) => p.format === "v") }
     ].filter((g) => g.items.length);
 
@@ -338,7 +342,7 @@ function renderFolder(key, name) {
 
 function buildCard(p, i, target) {
         const card = document.createElement("article");
-        card.className = `project-card ${p.format === "v" ? "video-vertical" : "video-horizontal"}`;
+        card.className = `project-card ${p.format === "v" ? "video-vertical" : p.format === "s" ? "video-square" : "video-horizontal"}`;
         card.style.setProperty("--d", `${i * 60}ms`);
         card.tabIndex = 0;
         const media = isEmbedded(p)
@@ -356,7 +360,7 @@ function buildCard(p, i, target) {
             </div>
             <div class="project-info">
                 <h4>${p.title}</h4>
-                <span>${p.client} — ${p.format === "v" ? "9:16" : "16:9"}</span>
+                <span>${p.client} — ${p.format === "v" ? "9:16" : p.format === "s" ? "1:1" : "16:9"}</span>
             </div>`;
 
         /* hover preview (muted) */
@@ -411,11 +415,11 @@ let lbIndex = 0;
 
 const orderedFolder = (p) => {
     const list = Object.values(PROJECTS).find((l) => l.includes(p)) || [p];
-    return [...list.filter((x) => x.format !== "v"), ...list.filter((x) => x.format === "v")];
+    return ["h", "s", "v"].flatMap((f) => list.filter((x) => (x.format || "h") === f));
 };
 
 function showInLightbox(p) {
-    const cls = p.format === "v" ? "lb-vertical" : "lb-horizontal";
+    const cls = p.format === "v" ? "lb-vertical" : p.format === "s" ? "lb-square" : "lb-horizontal";
     lbStage.classList.remove("swap-in");
     void lbStage.offsetWidth;
     lbStage.classList.add("swap-in");
