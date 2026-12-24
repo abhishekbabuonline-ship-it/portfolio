@@ -124,7 +124,10 @@ const embedUrl = (p, mode) => p.youtube
         : "autoplay=1&title=0&byline=0&portrait=0&color=ffde00");
 /* Motion Graphics work is not AI-generated, so it gets no AI label */
 const isAI = (p) => !(PROJECTS.motion || []).includes(p);
-const isEmbedded = (p) => !!(p.vimeo || p.youtube);
+/* SELF-HOSTED projects: add  file: "assets/videos/NAME.mp4"  — plays in the site's own player */
+const videoUrl = (p) => p.file || (p.src ? CLOUD + p.src : "");
+
+const isEmbedded = (p) => !p.file && !!(p.vimeo || p.youtube);
 
 const vimeoUrl = (p, extra) =>
     `https://player.vimeo.com/video/${p.vimeo}?${p.hash ? "h=" + p.hash + "&" : ""}${extra}`;
@@ -364,7 +367,7 @@ function buildCard(p, i, target) {
             ? `<img class="project-video" src="${posterFor(p)}" alt="${p.title}" loading="lazy">
                <div class="vimeo-preview"></div>`
             : `<video class="project-video" muted loop playsinline preload="none" poster="${posterFor(p)}">
-                   <source src="${CLOUD + p.src}" type="video/mp4">
+                   <source src="${videoUrl(p)}" type="video/mp4">
                </video>`;
 
         card.innerHTML = `
@@ -433,6 +436,133 @@ const orderedFolder = (p) => {
     return ["h", "s", "v"].flatMap((f) => list.filter((x) => (x.format || "h") === f));
 };
 
+/* =========================================================
+   ABHI PLAYER — the site's own video player (no outside branding)
+========================================================= */
+
+const ICON = {
+    play:  '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+    vol:   '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    mute:  '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    full:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'
+};
+
+function playerHTML(cls, src, poster) {
+    return `<div class="ap ${cls}">
+        <video playsinline autoplay preload="auto" poster="${poster}" disablepictureinpicture>
+            <source src="${src}" type="video/mp4">
+        </video>
+        <button class="ap-big" aria-label="Play">${ICON.play}</button>
+        <div class="ap-spin" aria-hidden="true"></div>
+        <div class="ap-bar">
+            <button class="ap-btn ap-play" aria-label="Play or pause">${ICON.pause}</button>
+            <span class="ap-time">0:00 / 0:00</span>
+            <div class="ap-track" role="slider" aria-label="Seek">
+                <div class="ap-buf"></div><div class="ap-fill"><i></i></div>
+            </div>
+            <button class="ap-btn ap-mute" aria-label="Mute">${ICON.vol}</button>
+            <input class="ap-vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+            <button class="ap-btn ap-fs" aria-label="Full screen">${ICON.full}</button>
+        </div>
+    </div>`;
+}
+
+function initPlayer(ap) {
+    if (!ap) return;
+    const v = ap.querySelector("video");
+    const big = ap.querySelector(".ap-big");
+    const playBtn = ap.querySelector(".ap-play");
+    const time = ap.querySelector(".ap-time");
+    const track = ap.querySelector(".ap-track");
+    const fill = ap.querySelector(".ap-fill");
+    const buf = ap.querySelector(".ap-buf");
+    const muteBtn = ap.querySelector(".ap-mute");
+    const vol = ap.querySelector(".ap-vol");
+    const fsBtn = ap.querySelector(".ap-fs");
+
+    const fmt = (t) => {
+        if (!isFinite(t)) return "0:00";
+        const m = Math.floor(t / 60), sec = Math.floor(t % 60);
+        return `${m}:${String(sec).padStart(2, "0")}`;
+    };
+    const toggle = () => (v.paused ? v.play().catch(() => {}) : v.pause());
+    const syncPlay = () => {
+        playBtn.innerHTML = v.paused ? ICON.play : ICON.pause;
+        ap.classList.toggle("paused", v.paused);
+    };
+    const syncTime = () => {
+        const d = v.duration || 0;
+        fill.style.width = d ? `${(v.currentTime / d) * 100}%` : "0%";
+        time.textContent = `${fmt(v.currentTime)} / ${fmt(d)}`;
+        if (v.buffered.length && d) buf.style.width = `${(v.buffered.end(v.buffered.length - 1) / d) * 100}%`;
+    };
+    const syncVol = () => {
+        muteBtn.innerHTML = v.muted || v.volume === 0 ? ICON.mute : ICON.vol;
+        vol.value = v.muted ? 0 : v.volume;
+    };
+
+    v.addEventListener("play", syncPlay);
+    v.addEventListener("pause", syncPlay);
+    v.addEventListener("timeupdate", syncTime);
+    v.addEventListener("progress", syncTime);
+    v.addEventListener("loadedmetadata", syncTime);
+    v.addEventListener("volumechange", syncVol);
+    v.addEventListener("waiting", () => ap.classList.add("loading"));
+    v.addEventListener("playing", () => ap.classList.remove("loading"));
+    v.addEventListener("canplay", () => ap.classList.remove("loading"));
+    v.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    v.addEventListener("click", toggle);
+    big.addEventListener("click", toggle);
+    playBtn.addEventListener("click", toggle);
+
+    /* scrub: click or drag along the bar */
+    const seekTo = (x) => {
+        const r = track.getBoundingClientRect();
+        const k = Math.min(Math.max((x - r.left) / r.width, 0), 1);
+        if (v.duration) v.currentTime = k * v.duration;
+    };
+    track.addEventListener("pointerdown", (e) => {
+        seekTo(e.clientX);
+        track.setPointerCapture(e.pointerId);
+        const move = (ev) => seekTo(ev.clientX);
+        track.addEventListener("pointermove", move);
+        track.addEventListener("pointerup", () => track.removeEventListener("pointermove", move), { once: true });
+    });
+
+    muteBtn.addEventListener("click", () => { v.muted = !v.muted; if (!v.muted && v.volume === 0) v.volume = 1; });
+    vol.addEventListener("input", () => { v.volume = +vol.value; v.muted = +vol.value === 0; });
+
+    fsBtn.addEventListener("click", () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else (ap.requestFullscreen || ap.webkitRequestFullscreen || (() => v.webkitEnterFullscreen && v.webkitEnterFullscreen())).call(ap);
+    });
+    v.addEventListener("dblclick", () => fsBtn.click());
+
+    /* controls fade out while playing and the mouse is still */
+    let idle;
+    const wake = () => {
+        ap.classList.add("active");
+        clearTimeout(idle);
+        idle = setTimeout(() => { if (!v.paused) ap.classList.remove("active"); }, 2200);
+    };
+    ap.addEventListener("pointermove", wake);
+    ap.addEventListener("touchstart", wake, { passive: true });
+    wake();
+    syncPlay(); syncVol();
+}
+
+/* space = play/pause, M = mute, F = full screen while the player is open */
+document.addEventListener("keydown", (e) => {
+    if (!lightbox.classList.contains("open")) return;
+    const v = lbStage.querySelector(".ap video");
+    if (!v) return;
+    if (e.code === "Space") { e.preventDefault(); v.paused ? v.play().catch(() => {}) : v.pause(); }
+    if (e.key.toLowerCase() === "m") v.muted = !v.muted;
+    if (e.key.toLowerCase() === "f") lbStage.querySelector(".ap-fs").click();
+});
+
 function showInLightbox(p) {
     const cls = p.format === "v" ? "lb-vertical" : p.format === "s" ? "lb-square" : "lb-horizontal";
     lbStage.classList.remove("swap-in");
@@ -442,9 +572,7 @@ function showInLightbox(p) {
     lbStage.innerHTML = isEmbedded(p)
         ? `<iframe class="lb-frame ${cls}" src="${embedUrl(p, "full")}"
                    allow="autoplay; fullscreen; picture-in-picture" allowfullscreen frameborder="0"></iframe>`
-        : `<video class="${cls}" controls autoplay playsinline controlsList="nodownload" poster="${posterFor(p)}">
-               <source src="${CLOUD + p.src}" type="video/mp4">
-           </video>`;
+        : playerHTML(cls, videoUrl(p), posterFor(p));
     if (isAI(p)) lbStage.insertAdjacentHTML("beforeend",
         `<div class="ai-badge ai-badge-lg">✦ You're watching AI-generated content</div>`);
 
@@ -458,6 +586,7 @@ function showInLightbox(p) {
 
     /* when a video finishes, roll on to the next one */
     const v = lbStage.querySelector("video");
+    if (v) initPlayer(lbStage.querySelector(".ap"));
     if (v && !single) v.addEventListener("ended", () => stepLightbox(1));
 }
 

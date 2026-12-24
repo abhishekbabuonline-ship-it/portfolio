@@ -2847,3 +2847,100 @@ img, video { -webkit-user-drag: none; user-drag: none; }
 
 a, button { cursor: pointer; }
 .has-cursor a, .has-cursor button { cursor: none; }
+
+
+/* =========================================================
+   ABHI PLAYER — own video player
+========================================================= */
+
+.ap {
+    position: relative;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 40px 120px rgba(255, 222, 0, 0.12);
+    user-select: none;
+}
+.ap.lb-horizontal { width: min(94vw, calc((100vh - 150px) * 16 / 9)); aspect-ratio: 16 / 9; }
+.ap.lb-vertical   { height: calc(100vh - 150px); aspect-ratio: 9 / 16; }
+.ap.lb-square     { height: calc(100vh - 150px); aspect-ratio: 1 / 1; max-width: 94vw; }
+
+.ap video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; cursor: pointer; }
+.ap:fullscreen { width: 100vw; height: 100vh; border-radius: 0; aspect-ratio: auto; }
+
+/* big centre play button, shown while paused */
+.ap-big {
+    position: absolute; left: 50%; top: 50%;
+    width: 84px; height: 84px; margin: -42px 0 0 -42px;
+    border-radius: 50%;
+    background: var(--yellow); color: #000;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(0.8); pointer-events: none;
+    transition: opacity 0.3s, transform 0.4s var(--ease);
+    box-shadow: 0 10px 50px rgba(255, 222, 0, 0.35);
+}
+.ap-big svg { width: 34px; height: 34px; fill: currentColor; margin-left: 4px; }
+.ap.paused .ap-big { opacity: 1; transform: none; pointer-events: auto; }
+
+/* loading spinner */
+.ap-spin {
+    position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px;
+    border-radius: 50%; border: 3px solid rgba(255,255,255,0.15); border-top-color: var(--yellow);
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    animation: spin 0.8s linear infinite;
+}
+.ap.loading .ap-spin { opacity: 1; }
+
+/* control bar */
+.ap-bar {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    display: flex; align-items: center; gap: 12px;
+    padding: 34px 16px 14px;
+    background: linear-gradient(0deg, rgba(0,0,0,0.85), transparent);
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 0.35s, transform 0.35s var(--ease);
+}
+.ap.active .ap-bar, .ap.paused .ap-bar { opacity: 1; transform: none; }
+.ap:not(.active):not(.paused) { cursor: none; }
+
+.ap-btn {
+    width: 36px; height: 36px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; border-radius: 50%;
+    transition: background 0.25s, color 0.25s;
+}
+.ap-btn svg { width: 20px; height: 20px; fill: currentColor; }
+.ap-btn:hover { background: var(--yellow); color: #000; }
+
+.ap-time {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.06em;
+    color: #ddd; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+.ap-track {
+    position: relative; flex: 1; height: 5px; border-radius: 5px;
+    background: rgba(255,255,255,0.18); cursor: pointer; touch-action: none;
+    transition: height 0.2s;
+}
+.ap-track:hover { height: 8px; }
+.ap-buf, .ap-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; width: 0; }
+.ap-buf { background: rgba(255,255,255,0.25); }
+.ap-fill { background: var(--yellow); }
+.ap-fill i {
+    position: absolute; right: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
+    border-radius: 50%; background: var(--yellow); box-shadow: 0 0 12px rgba(255,222,0,0.7);
+    transform: scale(0); transition: transform 0.2s;
+}
+.ap-track:hover .ap-fill i { transform: scale(1); }
+
+.ap-vol {
+    width: 80px; accent-color: var(--yellow); cursor: pointer;
+}
+
+@media (max-width: 700px) {
+    .ap.lb-horizontal { width: 100vw; border-radius: 0; }
+    .ap.lb-vertical, .ap.lb-square { height: calc(100svh - 170px); }
+    .ap-vol { display: none; }
+    .ap-bar { gap: 8px; padding: 28px 10px 10px; }
+    .ap-big { width: 68px; height: 68px; margin: -34px 0 0 -34px; }
+}
