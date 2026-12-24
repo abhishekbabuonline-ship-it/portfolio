@@ -2830,3 +2830,20 @@ img, video { display: block; max-width: 100%; }
     .grid-s { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
     .lb-square, .lb-frame.lb-square { width: 100vw; height: auto; }
 }
+
+
+/* =========================================================
+   NO TEXT SELECTION — only links and buttons are interactive
+========================================================= */
+
+html, body, body * {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;   /* no long-press copy menu on phones */
+}
+
+img, video { -webkit-user-drag: none; user-drag: none; }
+
+a, button { cursor: pointer; }
+.has-cursor a, .has-cursor button { cursor: none; }
